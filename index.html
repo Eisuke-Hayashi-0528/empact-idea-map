@@ -1,0 +1,614 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Empact アイデアマップ</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700;900&display=swap">
+<style>
+/* Layout: 白地・細い線・左揃え。角は立て、正円（枝の丸と企画の点）だけを丸くする。押した丸にカメラが寄り、点が縦に並び、点を押すとその点から詳細が広がる */
+:root{--bg:#FFFFFF;--surface:#FFFFFF;--ink:#1E3F46;--muted:#5B7178;--line:#D9E4DD;--accent:#2B9853;--brand:#3DB166;--soft:#EEF6F0;--coral:#D9603F;
+--ease:cubic-bezier(.6,0,.2,1);--body:"Noto Sans JP","Hiragino Sans",system-ui,sans-serif}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0F1F1D;--surface:#152927;--ink:#E6F0EA;--muted:#9DB3AD;--line:#2C4541;--accent:#5CCB86;--brand:#3DB166;--soft:#1A332C;--coral:#F08A68;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0F1F1D;--surface:#152927;--ink:#E6F0EA;--muted:#9DB3AD;--line:#2C4541;--accent:#5CCB86;--brand:#3DB166;--soft:#1A332C;--coral:#F08A68;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--body);font-size:15px;line-height:1.8;padding:0 20px 64px}
+.wrap{max-width:560px;margin:0 auto;display:grid;gap:20px}
+h1,h2,h3{text-wrap:balance;margin:0;line-height:1.4;letter-spacing:.02em}
+button,input,textarea{font:inherit;color:inherit}
+.label{font-size:11px;font-weight:700;letter-spacing:.14em;color:var(--accent)}
+:focus-visible{outline:2px solid var(--coral);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.cta{justify-self:start;text-decoration:none;display:inline-block;margin-top:6px;padding:11px 22px;font-size:15px}
+.pts{color:var(--accent);font-size:14px;font-weight:900}
+.hfound{font-weight:400;color:var(--muted)}
+.hpost{margin-left:auto;text-decoration:none;color:var(--bg);background:var(--accent);padding:2px 10px;border-radius:2px;font-weight:700;white-space:nowrap}
+.postsec{display:grid;gap:12px;margin-top:8px;padding-top:20px;border-top:1px solid var(--brand);scroll-margin-top:60px}
+.postsec h2{font-size:21px;font-weight:900}
+.postsec h3{font-size:15px;font-weight:900;margin-top:14px}
+.postsec>p{margin:0;color:var(--muted)}
+.legend{display:flex;flex-wrap:wrap;gap:6px;margin:0;padding:0;list-style:none;font-size:12.5px}
+.legend li{border:1px solid var(--line);padding:2px 10px;border-radius:2px}
+.legend b{color:var(--accent);margin-left:6px}
+fieldset.bpick{border:0;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:8px}
+.bpick legend{font-size:12px;font-weight:700;letter-spacing:.04em;padding:0;margin-bottom:6px;width:100%}
+.bpick label{display:inline-flex;position:relative;font-size:13px}
+.bpick input{position:absolute;opacity:0;width:1px;height:1px}
+.bpick span{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:2px;padding:6px 12px;cursor:pointer;font-weight:700}
+.bpick span::before{content:"";width:11px;height:11px;border-radius:50%;background:var(--bc)}
+.bpick input:checked+span{border-color:var(--ink);box-shadow:inset 0 -3px 0 var(--bc)}
+.bpick input:focus-visible+span{outline:2px solid var(--coral);outline-offset:2px}
+#feed{display:grid;border-top:1px solid var(--line)}
+.feed{display:flex;gap:10px;align-items:flex-start;text-align:left;background:none;border:0;border-bottom:1px solid var(--line);padding:10px 0;cursor:pointer;font-size:14px;line-height:1.6;width:100%}
+.feed i{flex:none;width:10px;height:10px;border-radius:50%;background:var(--bc);margin-top:7px}
+.feed q{display:block;color:var(--muted);quotes:"「" "」"}
+.empty{color:var(--muted);font-size:14px;margin:8px 0}
+.wait{font-size:12px;color:var(--muted)}
+</style>
+</head>
+<body>
+<div class="banner" id="banner" role="status" hidden></div>
+<div class="wrap">
+
+<style>
+.hero{padding-top:32px;display:grid;gap:10px}
+h1{font-size:clamp(27px,7.6vw,36px);font-weight:900}
+.lead{margin:0;color:var(--muted)}
+.hud{position:sticky;top:0;z-index:6;background:var(--bg);display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;font-size:12px;font-weight:700;padding:10px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--brand)}
+.badge{border:1px solid var(--ink);padding:0 8px;letter-spacing:.04em}
+.badge.up{animation:bounce .8s cubic-bezier(.3,1.7,.5,1)}
+@keyframes bounce{0%{transform:scale(.6)}55%{transform:scale(1.2)}100%{transform:scale(1)}}
+.bar{flex:1;min-width:60px;height:3px;background:var(--line);overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:var(--brand);transition:width .6s cubic-bezier(.3,1.3,.5,1)}
+.next{font-weight:400;color:var(--muted)}
+.banner{position:fixed;top:12px;left:50%;translate:-50% 0;z-index:40;width:max-content;max-width:calc(100% - 32px);background:#1E3F46;color:#FFFFFF;border-left:4px solid #E8735A;padding:9px 16px;font-weight:700;font-size:14.5px;animation:slide .45s cubic-bezier(.2,1.2,.4,1)}
+@keyframes slide{from{transform:translateY(-140%)}}
+.fall{position:fixed;z-index:39;top:-20px;width:10px;height:10px;border-radius:50%;pointer-events:none;animation:fall 2.8s cubic-bezier(.3,.2,.6,1) forwards}
+@keyframes fall{to{transform:translateY(112vh);opacity:.3}}
+</style>
+<header class="hero">
+  <div class="label">EMPACT IDEA MAP</div>
+  <h1>Empact アイデアマップ</h1>
+  <p class="lead">より多くの人が、新たな価値観に出会える社会へ。丸を押すと、その枝にぐっと寄ります。見て、書いて、アイデアを出すほどポイントが貯まります。</p>
+  <a class="btn cta" href="#post">アイデアを投稿する</a>
+</header>
+<div class="hud"><span class="badge" id="rank">たねまき見習い</span><span class="pts" id="pts">0 pt</span><span class="bar"><i id="found-b"></i></span><span class="next" id="next"></span><span class="hfound" id="found-t">発見 0 / 0</span><a class="hpost" href="#post">＋ 投稿</a></div>
+<div class="note" id="ro-note" hidden><b>投稿の受付はまもなく始まります。</b>いまは見るだけです。</div>
+<div class="note" id="net-note" hidden></div>
+
+<style>
+.note{border-left:3px solid var(--brand);padding:8px 14px;background:var(--soft);font-size:13.5px}
+.stage{position:relative;overflow:hidden;height:124vw;max-height:703px;transition:height .7s var(--ease)}
+svg#tree{position:absolute;left:0;top:0;width:100%;height:auto;overflow:visible;transform-origin:0 0;transition:transform .8s var(--ease);touch-action:manipulation;font-family:var(--body)}
+#tree .base,#tree .limb,#tree .twig,#tree .node,#tree .stem{transition:opacity .45s}
+#tree .leaf{transition:transform .8s var(--ease),opacity .45s;cursor:pointer}
+#tree .node{cursor:pointer}
+#tree [role="button"]{outline:none}
+#tree [role="button"]:focus-visible .disc,#tree [role="button"]:focus-visible .blade{stroke:var(--coral);stroke-width:3}
+#tree .off,.stage.focus #tree .base{opacity:0;pointer-events:none}
+#tree .stem{opacity:0}
+#tree .stem.on{opacity:.5;transition-delay:.5s}
+.noanim,.noanim *{transition:none!important}
+#tree .pop,#tree .halo,#tree .crown,#tree .disc{transform-box:fill-box;transform-origin:center}
+#tree .leaf.found .sway{animation:float 3.8s ease-in-out infinite alternate;animation-delay:calc(var(--i,0)*-410ms)}
+@keyframes float{from{transform:translateY(-1.4px)}to{transform:translateY(1.4px)}}
+#tree .crown{animation:spin 18s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+#tree .node:active .disc{transform:scale(.92)}
+#tree.grow .ground,#tree.grow .trunk{stroke-dasharray:1;animation:draw .6s ease-out both}
+#tree.grow .limb{stroke-dasharray:1;animation:draw .7s .4s ease-out both}
+@keyframes draw{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+#tree.grow .twig,#tree.grow .orbit{animation:fade .5s .9s both}
+@keyframes fade{from{opacity:0}}
+#tree.grow .disc{animation:pop .45s .8s cubic-bezier(.3,1.6,.5,1) both}
+#tree.grow .pop{animation:pop .4s cubic-bezier(.3,1.6,.5,1) both;animation-delay:calc(1s + var(--i,0)*18ms)}
+@keyframes pop{from{transform:scale(0);opacity:0}to{transform:scale(1);opacity:1}}
+#tree .leaf.just .pop{animation:burst .8s cubic-bezier(.3,1.6,.5,1)}
+@keyframes burst{0%{transform:scale(.4)}50%{transform:scale(2.2)}100%{transform:scale(1)}}
+#tree .leaf.just .halo{animation:halo .9s ease-out}
+@keyframes halo{from{transform:scale(.3);opacity:.9}to{transform:scale(3.4);opacity:0}}
+.hint{position:absolute;left:0;right:0;bottom:0;margin:0;font-size:12px;color:var(--muted);transition:opacity .3s}
+.stage.focus .hint{opacity:0}
+.fui{position:absolute;inset:0;opacity:0;pointer-events:none;transition:opacity .3s}
+.stage.focus .fui{opacity:1;transition:opacity .45s .4s}
+.stage.focus .fui>*{pointer-events:auto}
+.back{position:absolute;right:0;top:0;background:none;border:0;border-bottom:1px solid var(--ink);padding:2px 0;font-size:12.5px;font-weight:700;letter-spacing:.04em;cursor:pointer}
+.fhead{position:absolute;left:98px;right:0;top:24px;display:grid;gap:2px}
+.fhead h2{font-size:21px;font-weight:900}
+.fhead p{margin:0;font-size:12.5px;color:var(--muted);line-height:1.6;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.rows{position:absolute;left:78px;right:0;top:136px;display:grid;grid-auto-rows:64px}
+.rowb{position:relative;text-align:left;background:none;border:0;border-bottom:1px solid var(--line);padding:9px 0 0;display:grid;align-content:start;gap:1px;cursor:pointer;min-width:0}
+.rowb b{font-size:15px;line-height:1.45;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.rowb.one b{-webkit-line-clamp:1}
+.rowb span{font-size:11.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rowb .st{font-weight:700;letter-spacing:.06em;color:var(--ink);margin-right:10px}
+.st.s-run{color:var(--accent)!important}.st.s-sel{color:var(--coral)!important}.st.s-prop{color:var(--muted)!important}
+.rowb.plus b{color:var(--muted)}
+.rowb b{transition:transform .25s var(--ease)}
+@media (hover:hover){.rowb:hover b{transform:translateX(6px)}.back:hover,.sback:hover{color:var(--accent);border-color:var(--accent)}}
+#tree .disc{transition:transform .28s cubic-bezier(.3,1.6,.5,1)}
+#tree .blade{transform-box:fill-box;transform-origin:center;transition:transform .22s cubic-bezier(.3,1.6,.5,1)}
+#tree .node.hov .disc{transform:scale(1.14)}
+#tree .leaf.hov .blade{transform:scale(1.8)}
+#tree .dim{opacity:.22}
+.stage.quick #tree .leaf{transition-duration:.28s,.3s}
+#tree .orbit{transform:translate(calc(var(--mx,0)*-10px),calc(var(--my,0)*-10px));transition:transform .3s ease-out,opacity .45s}
+.tip{position:absolute;z-index:4;pointer-events:none;background:#1E3F46;color:#FFFFFF;padding:5px 10px;font-size:12.5px;font-weight:700;line-height:1.5;max-width:220px;display:grid;transform:translate(14px,14px)}
+.tip span{font-weight:400;font-size:11.5px;opacity:.8}
+.tip[hidden]{display:none}
+@media (pointer:coarse){#tree .leaf>circle{r:15px}}
+
+.rowb.plus::before{content:"+";position:absolute;left:-46px;top:7px;width:26px;height:26px;border-radius:50%;border:1px dashed var(--ink);background:var(--bg);display:grid;place-items:center;font-weight:700;line-height:1}
+</style>
+<div class="stage" id="stage">
+  <svg id="tree" viewBox="0 0 360 452" role="group" aria-label="企画の樹。丸を押すと枝に寄ります"></svg>
+  <p class="hint">大きな丸が枝、小さな点が企画ひとつ。押すと、そこに寄っていきます。</p>
+  <div class="tip" id="tip" hidden></div>
+  <div class="fui" id="fui"></div>
+</div>
+
+<style>
+.sheet{position:fixed;inset:0;z-index:30;background:var(--bg);overflow-y:auto;visibility:hidden;clip-path:circle(0px at var(--cx,50%) var(--cy,50%));transition:clip-path .65s var(--ease),visibility 0s .65s}
+.sheet.open{visibility:visible;clip-path:circle(150vmax at var(--cx,50%) var(--cy,50%));transition:clip-path .75s var(--ease)}
+.sheet-in{max-width:560px;margin:0 auto;padding:20px 20px 64px;display:grid;gap:16px}
+.sheet.open .sheet-in{animation:rise .5s .25s both}
+@keyframes rise{from{opacity:0;transform:translateY(14px)}}
+.sback{justify-self:start;background:none;border:0;border-bottom:1px solid var(--ink);padding:2px 0;font-size:12.5px;font-weight:700;letter-spacing:.04em;cursor:pointer}
+.big{width:72px;height:72px;border-radius:50%;border:2px solid var(--bc);background:var(--bc)}
+.big.pic{width:168px;height:168px;background:#FFFFFF;object-fit:cover;display:block}
+.sheet.open .big{animation:pop .5s .2s cubic-bezier(.3,1.6,.5,1) both}
+.sheet h2{font-size:24px;font-weight:900}
+.smeta{font-size:12.5px;color:var(--muted);display:flex;flex-wrap:wrap;gap:4px 12px}
+.smeta .st{font-weight:700;letter-spacing:.06em;color:var(--ink)}
+.sheet p{margin:0}
+.fmt{display:flex;flex-wrap:wrap;gap:6px}
+.fmt span{border:1px solid var(--ink);padding:0 8px;font-size:12px;font-weight:700;letter-spacing:.04em}
+.tags{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:13px;color:var(--accent);font-weight:500}
+.leadp{font-size:16.5px;font-weight:700;line-height:1.7}
+.sec{display:grid;gap:4px;padding-top:14px;border-top:1px solid var(--line)}
+.sec h3{font-size:11.5px;font-weight:700;letter-spacing:.1em;color:var(--accent)}
+.sec p{white-space:pre-wrap}
+.posts{display:grid;border-top:1px solid var(--line)}
+.post{border-bottom:1px solid var(--line);padding:8px 0;font-size:14px;display:grid;gap:2px}
+.post b{font-size:13px}
+.post .k{color:var(--coral);margin-left:8px;font-size:12px;font-weight:700}
+.post .t{white-space:pre-wrap;overflow-wrap:anywhere}
+form{display:grid;gap:10px}
+label{display:grid;gap:3px;font-size:12px;font-weight:700;letter-spacing:.04em}
+input,textarea{width:100%;min-width:0;background:var(--surface);border:1px solid var(--line);border-radius:2px;padding:8px 10px;font-size:16px}
+textarea{min-height:76px;resize:vertical}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.btn{border:1px solid var(--ink);background:var(--ink);color:var(--bg);font-weight:700;border-radius:2px;padding:8px 18px;cursor:pointer;font-size:14px;letter-spacing:.04em;transition:transform .15s}
+.btn:active{transform:scale(.95)}
+.btn.ghost{background:none;color:var(--ink)}
+.btn.tiny{font-size:12px;padding:0 10px;border-color:var(--line);color:var(--muted);background:none;font-weight:500;justify-self:start}
+.btn[disabled]{opacity:.5}
+.msg{font-size:13px;color:var(--coral)}
+</style>
+<div class="sheet" id="sheet" aria-hidden="true"><div class="sheet-in"><button class="sback" id="sback" type="button">← 枝にもどる</button><div id="sbody" style="display:grid;gap:16px"></div></div></div>
+
+<section class="postsec" id="post">
+  <span class="label">POST</span>
+  <h2>アイデアを投稿する</h2>
+  <p>思いつきでOK。あなたの名前で、樹に新しい点が芽吹きます。気になる企画には、点を押して「やりたい！」やコメントを。</p>
+  <ul class="legend" aria-label="ポイントの貯まり方"><li>企画を見つける<b>+1</b></li><li>やりたい！<b>+2</b></li><li>コメント<b>+3</b></li><li>アイデア投稿<b>+5</b></li></ul>
+  <div id="post-form"></div>
+  <h3>みんなの書き込み</h3>
+  <div id="feed"></div>
+</section>
+
+<style>
+.aim{display:grid;gap:8px;margin-top:12px}
+.aim h2{font-size:21px;font-weight:900;padding-bottom:12px;border-bottom:1px solid var(--brand)}
+.aim dl{margin:0}
+.aim dl div{display:grid;gap:2px;padding:12px 0;border-bottom:1px solid var(--line)}
+.aim dt{font-size:11.5px;font-weight:700;letter-spacing:.1em;color:var(--accent)}
+.aim dd{margin:0}
+footer{font-size:12px;color:var(--muted)}
+</style>
+<section class="aim">
+  <span class="label">VISION</span>
+  <h2>Empactが目指す姿</h2>
+  <dl>
+    <div><dt>ビジョン</dt><dd>より多くの人が新たな価値観に出会える社会</dd></div>
+    <div><dt>ミッション</dt><dd>エンタメを通じて、社会に関する対話の機会を作り続ける</dd></div>
+    <div><dt>なぜゲームなのか</dt><dd>成功体験がワクワクにつながり、ふだん取っつきづらいことに自分から触れるきっかけになるから。</dd></div>
+    <div><dt>この先</dt><dd>イベントで信頼を積み、街や日常の中へ仕掛けていく。</dd></div>
+  </dl>
+</section>
+<footer>企業・団体名は相談中のものが多いため、伏せてテーマだけ載せています。書き込みは名前つきで公開され、みんなに見えるまで数分かかります。取り消したいときは Empact に連絡してください。ポイントと称号は、お使いの端末だけに残ります。</footer>
+</div>
+
+<script src="config.js"></script>
+<script>
+/* 樹の形。細い線と正円だけで描き、DOMには触れず部品の一覧を返す */
+const TREE={
+  W:360,H:452,
+  NODE:{1:{x:180,y:92,a:-90},2:{x:84,y:138,a:-131},3:{x:276,y:138,a:-49},4:{x:64,y:236,a:-170},5:{x:296,y:236,a:-10},6:{x:180,y:392,a:90}},
+  LIMB:{1:"M180,258 L180,115",2:"M180,268 Q150,196 100,152",3:"M180,268 Q210,196 260,152",4:"M180,306 Q118,292 82,250",5:"M180,306 Q242,292 278,250"},
+  COL:{1:"#3DB166",2:"#E8735A",3:"#F2B90F",4:"#2A8F9E",5:"#F4A988",6:"#1E3F46"},
+  INK:{1:"#12312F",2:"#12312F",3:"#12312F",4:"#FFFFFF",5:"#12312F",6:"#FFFFFF"},
+  RINGS:[{r:40,cap:7,step:24},{r:56,cap:9,step:18},{r:72,cap:11,step:14},{r:88,cap:14,step:11}]
+};
+function leafPos(k,i,n){
+  const nd=TREE.NODE[k];let ring=0,start=0;
+  while(ring<TREE.RINGS.length-1&&i>=start+TREE.RINGS[ring].cap){start+=TREE.RINGS[ring].cap;ring++;}
+  const R=TREE.RINGS[ring],m=Math.min(R.cap,n-start),j=Math.min(i-start,R.cap-1);
+  const rad=(nd.a+(j-(m-1)/2)*R.step)*Math.PI/180;
+  return {x:+(nd.x+R.r*Math.cos(rad)).toFixed(1),y:+(nd.y+R.r*Math.sin(rad)).toFixed(1)};
+}
+/* st: {seen(id), wants(id), mine(id), done(k)}  pal: {wood, paper, faint} */
+function treeSpec(BR,leavesOf,st,pal){
+  const o=[],T=TREE,N=(tag,a,kids,x)=>Object.assign({tag,a,kids:kids||[]},x||{});
+  for(const r of [176,128,80])o.push(N("circle",{class:"base orbit",cx:180,cy:176,r:r,fill:"none",stroke:pal.faint,"stroke-width":1}));
+  o.push(N("path",{class:"base ground",d:"M24,372 L336,372",fill:"none",stroke:pal.wood,"stroke-width":1,pathLength:1}));
+  o.push(N("path",{class:"base trunk",d:"M180,372 L180,256",fill:"none",stroke:pal.wood,"stroke-width":3,"stroke-linecap":"round",pathLength:1}));
+  for(const b of BR)if(T.LIMB[b.k])o.push(N("path",{class:"limb",d:T.LIMB[b.k],fill:"none",stroke:pal.wood,"stroke-width":b.k===1?3:2,"stroke-linecap":"round",pathLength:1},[],{b:b.k}));
+  const leafNodes=[];
+  for(const b of BR){
+    const ls=leavesOf(b.k),nd=T.NODE[b.k],col=T.COL[b.k];
+    o.push(N("line",{class:"stem",x1:nd.x,y1:nd.y,x2:nd.x,y2:nd.y,stroke:pal.wood,"stroke-width":1},[],{b:b.k,stem:b.k}));
+    ls.forEach((l,i)=>{
+      const p=leafPos(b.k,i,ls.length),on=st.seen(l.id),w=Math.min(st.wants(l.id),5),r=+(5.5+w*.9).toFixed(1),me=st.mine(l.id);
+      o.push(N("line",{class:"twig",x1:nd.x,y1:nd.y,x2:p.x,y2:p.y,stroke:pal.wood,"stroke-width":1,opacity:".45"},[],{b:b.k,twigOf:l.id}));
+      const kids=[N("circle",{class:"halo",r:r+4,fill:col,opacity:on?".18":"0"})];
+      kids.push(N("circle",{class:"blade",r:r,fill:on?col:pal.paper,stroke:col,"stroke-width":1.6,"stroke-dasharray":l.isProp&&!on?"2 2":null}));
+      if(me)kids.push(N("circle",{class:"mine",r:r+3.2,fill:"none",stroke:pal.wood,"stroke-width":1}));
+      leafNodes.push(N("g",{class:"leaf"+(on?" found":"")},[N("g",{class:"pop"},[N("g",{class:"sway"},kids)]),N("circle",{r:12,fill:"#000000","fill-opacity":"0"})],{leaf:l,b:b.k,i:i,pos:p,idx:leafNodes.length}));
+    });
+  }
+  for(const n of leafNodes)o.push(n);
+  for(const b of BR){
+    const nd=T.NODE[b.k],done=st.done(b.k),kids=[];
+    if(done)kids.push(N("circle",{class:"crown",cx:nd.x,cy:nd.y,r:32,fill:"none",stroke:pal.wood,"stroke-width":1.4,"stroke-dasharray":"1 5","stroke-linecap":"round"}));
+    kids.push(N("circle",{class:"disc",cx:nd.x,cy:nd.y,r:b.k===6?20:23,fill:T.COL[b.k]}));
+    kids.push(N("text",{x:nd.x,y:nd.y+3.6,"text-anchor":"middle","font-size":b.k===6?9.5:10.5,"font-weight":700,fill:T.INK[b.k]},[],{text:b.short}));
+    o.push(N("g",{class:"node"+(done?" done":"")},kids,{b:b.k,node:b.k}));
+  }
+  return o;
+}
+if(typeof module!=="undefined")module.exports={TREE,leafPos,treeSpec};
+
+(function(){
+  const BR=[
+    {k:1,name:"エンタメを作る",short:"つくる",desc:"まず、面白いものを作る。公演、ゲーム、ウェブ謎。"},
+    {k:2,name:"社会課題に仕掛ける",short:"社会へ",desc:"エンタメを起点に、課題の現場の人たちと一緒に仕掛ける。"},
+    {k:3,name:"街と日常に仕掛ける",short:"街へ",desc:"会場の外へ。街や日常の中にワクワクを置く。"},
+    {k:4,name:"教育と人の成長に使う",short:"学び",desc:"ゲームの力を、学びと人の健やかな成長に使う。"},
+    {k:5,name:"作り手を育てる",short:"作り手",desc:"作る人を増やし、発表し続けられる場を作る。"},
+    {k:6,name:"基盤をつくる",short:"基盤",desc:"活動を続けるための、収益と仲間の土台。樹でいえば根っこ。"}];
+  const RANKS=[[0,"たねまき見習い"],[5,"ふたば探検家"],[15,"枝わたりの達人"],[35,"森の案内人"],[70,"大樹の守り人"]];
+  const PTS={seen:1,want:2,comment:3,idea:5};
+  const CFG=window.EMPACT_CFG||{};
+  const HEAD=Object.assign({time:"タイムスタンプ",kind:"種類",ideaId:"企画ID",ideaTitle:"企画名",branch:"枝",name:"名前",title:"アイデアの名前",text:"内容",cid:"投稿ID",dev:"端末ID"},CFG.headers||{});
+  const NX=46,NY=56,RN=34,ROW0=136,ROW=64,DOTY=21;
+  const PAL={wood:"var(--ink)",paper:"var(--bg)",faint:"var(--line)"};
+  const S={ideas:[],props:[],posts:[],focus:0,open:null,db:null,uid:null,ro:false,loaded:false,failed:false,seen:new Set(),won:new Set(),rank:0,name:"",grown:false,fresh:null,z:1,px:0,py:0,hover:0};
+  const R={leaf:{},stem:{},twig:{}};
+  const HOVER=matchMedia("(hover:hover)").matches;let moved=false,hoverT=null;
+  try{JSON.parse(localStorage.getItem("empact-map-seen")||"[]").forEach(x=>S.seen.add(x));JSON.parse(localStorage.getItem("empact-map-won")||"[]").forEach(x=>S.won.add(x));S.rank=+localStorage.getItem("empact-map-rank")||0;S.name=localStorage.getItem("empact-map-name")||"";S.acts=JSON.parse(localStorage.getItem("empact-map-acts")||"[]");S.pend=JSON.parse(localStorage.getItem("empact-map-pend")||"[]");S.uid=localStorage.getItem("empact-map-dev");if(!S.uid){S.uid=Math.random().toString(36).slice(2,10)+Date.now().toString(36);localStorage.setItem("empact-map-dev",S.uid);}}catch(e){}
+  if(!Array.isArray(S.acts))S.acts=[];if(!Array.isArray(S.pend))S.pend=[];if(!S.uid)S.uid=Math.random().toString(36).slice(2,10);
+  const keep=()=>{try{localStorage.setItem("empact-map-seen",JSON.stringify([...S.seen]));localStorage.setItem("empact-map-won",JSON.stringify([...S.won]));localStorage.setItem("empact-map-rank",String(S.rank));localStorage.setItem("empact-map-name",S.name);localStorage.setItem("empact-map-acts",JSON.stringify(S.acts.slice(-500)));localStorage.setItem("empact-map-pend",JSON.stringify(S.pend));}catch(e){}};
+  const $=s=>document.querySelector(s);
+  const el=(tag,attrs,...kids)=>{const n=document.createElement(tag);if(attrs)for(const k in attrs){const v=attrs[k];if(v==null||v===false)continue;if(k==="class")n.className=v;else if(k==="style")n.style.cssText=v;else if(k.startsWith("on"))n.addEventListener(k.slice(2),v);else n.setAttribute(k,v===true?"":v);}for(const c of kids){if(c==null||c===false)continue;n.append(c.nodeType?c:document.createTextNode(String(c)));}return n;};
+  const byTime=(a,b)=>String(a.createdAt||"").localeCompare(String(b.createdAt||""));
+  function leaves(b){
+    const a=S.ideas.filter(i=>i.branch===b).sort((x,y)=>(x.order||0)-(y.order||0));
+    const p=S.props.filter(i=>i.branch===b).sort(byTime).map(p=>({id:"p-"+p.id,raw:p.id,title:p.title,blurb:p.blurb,status:"みんなの案",name:p.name,by:p.by,isProp:true,wait:p.wait}));
+    return a.concat(p);
+  }
+  function findLeaf(id){for(const b of BR){const l=leaves(b.k).find(x=>x.id===id);if(l)return {l,b};}return null;}
+  const postsFor=id=>S.posts.filter(p=>p.ideaId===id).sort(byTime);
+  const wants=id=>S.posts.filter(p=>p.ideaId===id&&p.kind==="want").length;
+  const mineId=id=>{if(!S.uid)return false;if(S.posts.some(p=>p.ideaId===id&&p.by===S.uid))return true;const f=findLeaf(id);return !!(f&&f.l.by===S.uid);};
+  const done=k=>{const ls=leaves(k);return ls.length>0&&ls.every(l=>S.seen.has(l.id));};
+  const stClass=s=>s==="進行中"?"st s-run":s==="選考中"?"st s-sel":s==="みんなの案"?"st s-prop":"st";
+  const canWrite=()=>!!CFG.form&&S.loaded;
+  function tally(){let total=0,seen=0;for(const b of BR)for(const l of leaves(b.k)){total++;if(S.seen.has(l.id))seen++;}return {total,seen};}
+  function points(){const a=S.acts,w=new Set(a.filter(x=>x.t==="want").map(x=>x.id)).size;return S.seen.size*PTS.seen+w*PTS.want+a.filter(x=>x.t==="comment").length*PTS.comment+a.filter(x=>x.t==="idea").length*PTS.idea;}
+  function rankOf(p){let r=0;RANKS.forEach((x,i)=>{if(p>=x[0])r=i;});return r;}
+  const rankName=r=>RANKS[Math.min(r,RANKS.length-1)][1];
+  const key=(e,fn)=>{e.addEventListener("click",()=>{if(moved){moved=false;return;}fn();if(e.blur)e.blur();});e.addEventListener("keydown",ev=>{if(ev.key==="Enter"||ev.key===" "){ev.preventDefault();fn();}});};
+
+  const NS="http://www.w3.org/2000/svg";
+  function mk(n){
+    const e=document.createElementNS(NS,n.tag);
+    for(const k in n.a){const v=n.a[k];if(v==null)continue;if(typeof v==="string"&&v.startsWith("var("))e.style.setProperty(k,v);else e.setAttribute(k,v);}
+    if(n.text)e.textContent=n.text;
+    for(const c of n.kids)e.append(mk(c));
+    if(n.b)e.dataset.b=n.b;
+    if(n.stem)R.stem[n.stem]=e;
+    if(n.twigOf)R.twig[n.twigOf]=e;
+    if(n.leaf){
+      const l=n.leaf;R.leaf[l.id]={el:e,pos:n.pos,b:n.b,i:n.i};
+      e.style.setProperty("--i",n.idx);e.setAttribute("role","button");e.setAttribute("tabindex","0");
+      e.setAttribute("aria-label",(l.title||"企画")+(S.seen.has(l.id)?"":"（未発見）"));
+      key(e,()=>openIdea(l.id));
+      if(HOVER){e.addEventListener("mouseenter",()=>{e.classList.add("hov");hoverSet(n.b);showTip(l.title||"",(l.status||"構想中")+(S.seen.has(l.id)?"":"　未発見"));});
+        e.addEventListener("mouseleave",()=>{e.classList.remove("hov");hoverClear();});}
+    }
+    if(n.node){const b=BR[n.node-1];e.setAttribute("role","button");e.setAttribute("tabindex","0");e.setAttribute("aria-label",b.name+(done(b.k)?"（制覇）":""));key(e,()=>{if(S.focus!==b.k)focus(b.k);});
+      if(HOVER){e.addEventListener("mouseenter",()=>{if(S.focus)return;e.classList.add("hov");hoverSet(b.k);const ls=leaves(b.k);showTip(b.name,ls.filter(l=>S.seen.has(l.id)).length+" / "+ls.length+" 発見");});
+        e.addEventListener("mouseleave",()=>{e.classList.remove("hov");hoverClear();});}}
+    return e;
+  }
+  function build(){
+    R.leaf={};R.stem={};R.twig={};
+    const svg=$("#tree");
+    svg.replaceChildren(...treeSpec(BR,leaves,{seen:id=>S.seen.has(id),wants:wants,mine:mineId,done:done},PAL).map(mk));
+    if(S.loaded&&!S.grown){S.grown=true;svg.classList.add("grow");setTimeout(()=>svg.classList.remove("grow"),2600);}
+    layout(true);hud();
+  }
+  const rowsN=k=>leaves(k).length+(canWrite()?1:0);
+  function layout(instant){
+    const st=$("#stage"),svg=$("#tree"),W=st.clientWidth||350,k=W/360,f=S.focus;
+    if(instant)st.classList.add("noanim");
+    st.classList.toggle("focus",!!f);
+    let s=1;
+    if(f){const nd=TREE.NODE[f];s=RN/((f===6?20:23)*k);svg.style.transform="translate("+(NX-nd.x*k*s)+"px,"+(NY-nd.y*k*s)+"px) scale("+s+")";st.style.height=(ROW0+rowsN(f)*ROW+20)+"px";}
+    else{svg.style.transform="none";st.style.height=Math.round(452*k+34)+"px";}
+    for(const id in R.leaf){const L=R.leaf[id];let x=L.pos.x,y=L.pos.y;
+      if(f&&L.b===f){const nd=TREE.NODE[f];x=nd.x;y=nd.y+(ROW0+L.i*ROW+DOTY-NY)/(k*s);}
+      else if(!f&&S.hover===L.b){const nd=TREE.NODE[L.b];x=nd.x+(x-nd.x)*1.24;y=nd.y+(y-nd.y)*1.24;}
+      L.el.style.transform="translate("+x+"px,"+y+"px)";const tw=R.twig[id];if(tw){tw.setAttribute("x2",x);tw.setAttribute("y2",y);}}
+    svg.querySelectorAll("[data-b]").forEach(e=>{const mineB=+e.dataset.b===f;e.classList.toggle("off",!!f&&(!mineB||e.classList.contains("limb")||e.classList.contains("twig")));e.classList.toggle("dim",!f&&!!S.hover&&+e.dataset.b!==S.hover);});
+    for(const b in R.stem){const e=R.stem[b],on=+b===f;e.classList.toggle("on",on);e.classList.remove("off");
+      if(on){const nd=TREE.NODE[f],n=rowsN(f);e.setAttribute("y2",nd.y+(ROW0+(n-1)*ROW+DOTY-NY)/(k*s));}}
+    if(instant){void st.offsetWidth;st.classList.remove("noanim");}
+  }
+  function clampCam(W,H){S.z=Math.min(3,Math.max(1,S.z));S.px=Math.min(0,Math.max(W*(1-S.z),S.px));S.py=Math.min(0,Math.max(H*(1-S.z),S.py));}
+  function zoomAt(cx,cy,z,instant){z=Math.min(3,Math.max(1,z));const wx=(cx-S.px)/S.z,wy=(cy-S.py)/S.z;S.z=z;S.px=cx-wx*z;S.py=cy-wy*z;layout(!!instant);}
+  function hoverSet(k){clearTimeout(hoverT);if(S.focus||S.hover===k)return;S.hover=k;$("#stage").classList.add("quick");layout(false);}
+  function hoverClear(){clearTimeout(hoverT);hideTip();hoverT=setTimeout(()=>{if(!S.hover)return;S.hover=0;if(!S.focus)layout(false);setTimeout(()=>$("#stage").classList.remove("quick"),320);},140);}
+  function showTip(a,b){const t=$("#tip");t.replaceChildren(el("b",null,a),b?el("span",null,b):null);t.hidden=false;}
+  function hideTip(){$("#tip").hidden=true;}
+  function hud(){
+    const t=tally(),p=points(),r=rankOf(p);
+    $("#rank").textContent=rankName(r);
+    $("#pts").textContent=p+" pt";
+    $("#found-t").textContent="発見 "+t.seen+"/"+t.total;
+    const lo=RANKS[r][0],hi=r+1<RANKS.length?RANKS[r+1][0]:null;
+    $("#found-b").style.width=(hi?Math.round((p-lo)/(hi-lo)*100):100)+"%";
+    $("#next").textContent=hi?"次の称号まで "+(hi-p)+" pt":"最高の称号です";
+  }
+  function bump(){const bd=$("#rank");bd.classList.remove("up");void bd.offsetWidth;bd.classList.add("up");}
+  function award(t,id){
+    const first=t!=="want"||!S.acts.some(x=>x.t==="want"&&x.id===id);
+    S.acts.push({t,id,at:Date.now()});keep();
+    const lab={want:"やりたい！を送りました",comment:"コメントしました",idea:"アイデアを投稿しました"}[t];
+    let s=(first?"+"+PTS[t]+" pt　":"")+lab,conf=false;
+    const r=rankOf(points());
+    if(r>S.rank){S.rank=r;s+="　称号アップ：「"+rankName(r)+"」";bump();conf=true;}
+    hud();return {s,conf};
+  }
+
+  function renderFocus(){
+    const box=$("#fui");box.replaceChildren();
+    const f=S.focus;if(!f)return;
+    const b=BR[f-1],ls=leaves(f),n=ls.filter(l=>S.seen.has(l.id)).length;
+    box.append(el("button",{class:"back",type:"button",onclick:()=>focus(0)},"← 樹にもどる"));
+    box.append(el("div",{class:"fhead"},el("span",{class:"label"},"BRANCH "+b.k+"　"+n+" / "+ls.length+" 発見"+(done(f)?"　制覇":"")),el("h2",null,b.name),el("p",null,b.desc)));
+    const rows=el("div",{class:"rows"});
+    for(const l of ls){
+      const ps=postsFor(l.id),w=ps.filter(p=>p.kind==="want").length,c=ps.length-w;
+      const meta=[Array.isArray(l.formats)&&typeof l.formats[0]==="string"?l.formats.slice(0,2).join("・"):null,l.isProp&&l.name?el("span",null,l.name+"さんの案"):null,w?el("span",null,"やりたい "+w+"人"):null,c?el("span",null,"コメント "+c+"件"):null,S.seen.has(l.id)?null:"未発見"].filter(Boolean).join("　");
+      const hv=on=>{const L=R.leaf[l.id];if(L)L.el.classList.toggle("hov",on);};
+      rows.append(el("button",{class:"rowb",type:"button",onclick:()=>openIdea(l.id),onmouseenter:()=>hv(true),onmouseleave:()=>hv(false),onfocus:()=>hv(true),onblur:()=>hv(false)},el("b",null,l.title||""),el("span",null,el("span",{class:stClass(l.status)},l.status||"構想中"),meta)));
+    }
+    if(canWrite())rows.append(el("button",{class:"rowb plus one",type:"button",id:"plus",onclick:()=>openIdea("+")},el("b",null,"この枝にアイデアを足す"),el("span",null,"思いつきでOK")));
+    box.append(rows);
+  }
+  function focus(k){
+    clearTimeout(hoverT);S.hover=0;hideTip();$("#stage").classList.remove("quick");
+    if(k){S.z=1;S.px=0;S.py=0;}
+    S.focus=k;renderFocus();layout(false);
+    if(k){const st=$("#stage"),h=$(".hud").offsetHeight;window.scrollTo({top:st.getBoundingClientRect().top+window.scrollY-h-12,behavior:"smooth"});}
+  }
+
+  let bannerTimer=null;
+  function cheer(text,confetti){
+    const b=$("#banner");b.hidden=false;b.textContent=text;b.style.animation="none";void b.offsetWidth;b.style.animation="";
+    clearTimeout(bannerTimer);bannerTimer=setTimeout(()=>{b.hidden=true;},4200);
+    if(!confetti||matchMedia("(prefers-reduced-motion:reduce)").matches)return;
+    const cols=Object.values(TREE.COL);
+    for(let i=0;i<26;i++){const s=el("span",{class:"fall","aria-hidden":"true",style:"left:"+(Math.random()*96+1)+"%;background:"+cols[i%cols.length]+";animation-delay:"+(Math.random()*.7).toFixed(2)+"s"});document.body.append(s);setTimeout(()=>s.remove(),3800);}
+  }
+  function origin(id){
+    let r=null;
+    if(id==="+"){const p=$("#plus");if(p){const q=p.getBoundingClientRect();return {x:q.left-33,y:q.top+20};}}
+    else if(R.leaf[id]){const c=R.leaf[id].el.querySelector(".blade");if(c)r=c.getBoundingClientRect();}
+    return r?{x:r.left+r.width/2,y:r.top+r.height/2}:{x:innerWidth/2,y:innerHeight/2};
+  }
+  function setOrigin(o){const sh=$("#sheet");sh.style.setProperty("--cx",Math.round(o.x)+"px");sh.style.setProperty("--cy",Math.round(o.y)+"px");}
+  function openIdea(id){
+    const o=origin(id),f=id==="+"?null:findLeaf(id);
+    if(id!=="+"&&!f)return;
+    S.open=id;let said=null,conf=false;
+    if(f){
+      if(S.focus!==f.b.k){S.focus=f.b.k;renderFocus();layout(false);}
+      if(!S.seen.has(id)){
+        S.seen.add(id);S.fresh=id;
+        if(done(f.b.k)&&!S.won.has(f.b.k)){S.won.add(f.b.k);said="「"+f.b.short+"」の枝を制覇！";conf=true;}
+        const r=rankOf(points());said=said||"+1 pt　新しい企画を発見";
+        if(r>S.rank){S.rank=r;said+="　称号アップ：「"+rankName(r)+"」";bump();if(r===RANKS.length-1)conf=true;}
+        keep();
+      }
+    }
+    renderSheet();
+    const sh=$("#sheet");setOrigin(o);void sh.offsetWidth;sh.classList.add("open");sh.setAttribute("aria-hidden","false");sh.scrollTop=0;document.body.style.overflow="hidden";
+    setTimeout(()=>{if(f){build();renderFocus();}const bk=$("#sback");bk&&bk.focus({preventScroll:true});},700);
+    if(said)setTimeout(()=>cheer(said,conf),500);
+  }
+  function closeIdea(){
+    const id=S.open;if(!id)return;
+    S.open=null;document.body.style.overflow="";
+    const sh=$("#sheet");setOrigin(origin(id));sh.classList.remove("open");sh.setAttribute("aria-hidden","true");
+    if(S.fresh&&R.leaf[S.fresh]){const e=R.leaf[S.fresh].el;S.fresh=null;setTimeout(()=>{e.classList.add("just");setTimeout(()=>e.classList.remove("just"),1000);},350);}
+  }
+  $("#sback").addEventListener("click",closeIdea);
+  document.addEventListener("keydown",e=>{if(e.key==="Escape"){if(S.open)closeIdea();else if(S.focus)focus(0);}});
+
+  function fail(err,msg){msg.textContent="送れませんでした。通信状況を確かめて、もう一度押してください。";}
+  function postForm(l){
+    const msg=el("span",{class:"msg",role:"status"});
+    const nm=el("input",{id:"f-name",maxlength:"30",value:S.name,autocomplete:"name"});
+    const tx=el("textarea",{id:"f-text",maxlength:"600",placeholder:"感想、質問、こうしたら面白そう、など自由に"});
+    const send=async(kind,btn)=>{
+      const name=nm.value.trim(),text=tx.value.trim();
+      if(!name){msg.textContent="名前を入れてください。";nm.focus();return;}
+      if(kind==="comment"&&!text){msg.textContent="コメントを書いてから押してください。";tx.focus();return;}
+      S.name=name;keep();btn.disabled=true;
+      try{const fl=findLeaf(l.id);await submit({kind,ideaId:l.id,ideaTitle:l.title||"",branch:fl?fl.b.k:"",name,text});tx.value="";tx.blur();btn.blur();msg.textContent="";const a=award(kind,l.id);refresh();cheer(a.s+(kind==="want"?"　点が大きく育ちました":""),a.conf);}
+      catch(err){fail(err,msg);}
+      btn.disabled=false;
+    };
+    const f=el("form",null,
+      el("label",{for:"f-name"},"名前",nm),
+      el("label",{for:"f-text"},"ひとこと（「やりたい」は空でもOK）",tx),
+      el("div",{class:"row"},
+        el("button",{class:"btn",type:"button",onclick:e=>send("want",e.currentTarget)},"やりたい！"),
+        el("button",{class:"btn ghost",type:"button",onclick:e=>send("comment",e.currentTarget)},"コメントする"),msg));
+    f.addEventListener("submit",e=>e.preventDefault());
+    return f;
+  }
+  function addForm(b0,px){
+    px=px||"a";
+    const msg=el("span",{class:"msg",role:"status"});
+    const ti=el("input",{id:px+"-title",maxlength:"60"});
+    const bl=el("textarea",{id:px+"-blurb",maxlength:"400",placeholder:"誰に、どんな体験を届けたいか"});
+    const nm=el("input",{id:px+"-name",maxlength:"30",value:S.name,autocomplete:"name"});
+    const pick=b0?null:el("fieldset",{class:"bpick"},el("legend",null,"どの枝に足す？"),...BR.map(b=>el("label",{style:"--bc:"+TREE.COL[b.k]},el("input",{type:"radio",name:px+"-br",value:String(b.k)}),el("span",null,b.short))));
+    const f=el("form",null,pick,
+      el("label",{for:px+"-title"},"アイデアの名前",ti),
+      el("label",{for:px+"-blurb"},"どんなアイデア？",bl),
+      el("label",{for:px+"-name"},"あなたの名前",nm),
+      el("div",{class:"row"},el("button",{class:"btn",type:"submit"},b0?"この枝に足す":"投稿する"),msg));
+    f.addEventListener("submit",async e=>{
+      e.preventDefault();
+      const title=ti.value.trim(),name=nm.value.trim(),sel=pick?pick.querySelector("input:checked"):null,b=b0||(sel?BR[+sel.value-1]:null);
+      if(!b){msg.textContent="どの枝に足すか選んでください。";return;}
+      if(!title){msg.textContent="アイデアの名前を入れてください。";ti.focus();return;}
+      if(!name){msg.textContent="名前を入れてください。";nm.focus();return;}
+      if(!canWrite()){msg.textContent="投稿の受付はまもなく始まります。";return;}
+      S.name=name;keep();const btn=f.querySelector("button[type=submit]");btn.disabled=true;
+      try{
+        await submit({kind:"idea",branch:b.k,name,title,text:bl.value.trim()});
+        const a=award("idea","");refresh();
+        if(b0){ti.blur();bl.blur();nm.blur();closeIdea();setTimeout(()=>cheer(a.s+"　新しい点が芽吹きました",a.conf),500);}
+        else{ti.value="";bl.value="";if(sel)sel.checked=false;msg.textContent="";cheer(a.s+"　「"+b.short+"」に点が芽吹きました",a.conf);setTimeout(()=>focus(b.k),900);}
+      }catch(err){fail(err,msg);}
+      btn.disabled=false;
+    });
+    return f;
+  }
+  function renderSheet(){
+    const box=$("#sbody"),id=S.open;box.replaceChildren();
+    if(!id)return;
+    if(id==="+"){
+      const b=BR[(S.focus||1)-1];
+      box.append(el("div",{class:"big",style:"--bc:"+TREE.COL[b.k]+";background:none;border-style:dashed"}),el("span",{class:"label"},"BRANCH "+b.k+"　"+b.name),el("h2",null,"この枝にアイデアを足す"),addForm(b));
+      return;
+    }
+    const f=findLeaf(id);
+    if(!f){box.append(el("p",null,"この企画は取り下げられました。"));return;}
+    const l=f.l,b=f.b,ps=postsFor(id),w=ps.filter(p=>p.kind==="want").length,c=ps.length-w;
+    const pic=typeof l.img==="string"&&/^img\/[\w-]+\.(jpg|png|webp)$/.test(l.img)?l.img:null;
+    box.append(pic?el("img",{class:"big pic",src:pic,alt:(l.title||"")+"のイメージ（AI生成）",style:"--bc:"+TREE.COL[b.k]}):el("div",{class:"big",style:"--bc:"+TREE.COL[b.k]}),el("span",{class:"label"},"BRANCH "+b.k+"　"+b.name),el("h2",null,l.title||""),
+      el("div",{class:"smeta"},el("span",{class:stClass(l.status)},l.status||"構想中"),l.isProp&&l.name?el("span",null,l.name+"さんの案"):null,w?el("span",null,"やりたい "+w+"人"):null,c?el("span",null,"コメント "+c+"件"):null));
+    const strs=a=>Array.isArray(a)?a.filter(x=>typeof x==="string"&&x).slice(0,8):[];
+    const fm=strs(l.formats),tg=strs(l.tags);
+    if(fm.length)box.append(el("div",{class:"fmt","aria-label":"形式"},...fm.map(x=>el("span",null,x))));
+    if(tg.length)box.append(el("div",{class:"tags","aria-label":"体験タグ"},...tg.map(x=>el("span",null,"#"+x))));
+    if(l.blurb)box.append(el("p",{class:Array.isArray(l.detail)?"leadp":null},l.blurb));
+    if(Array.isArray(l.detail))for(const d of l.detail.slice(0,6)){if(d&&typeof d.h==="string"&&typeof d.t==="string")box.append(el("section",{class:"sec"},el("h3",null,d.h),el("p",null,d.t)));}
+    if(l.wait)box.append(el("span",{class:"wait"},"送信済み。みんなに見えるまで数分かかります。"));
+    if(ps.length){const pb=el("div",{class:"posts"});
+      for(const p of ps)pb.append(el("div",{class:"post"},
+        el("div",null,el("b",null,p.name||"名前なし"),p.kind==="want"?el("span",{class:"k"},"やりたい！"):null),
+        p.text?el("div",{class:"t"},p.text):null,
+        p.wait?el("span",{class:"wait"},"送信済み。みんなに見えるまで数分かかります。"):null));
+      box.append(pb);}
+    if(canWrite())box.append(postForm(l));
+  }
+  function refresh(){
+    const a=document.activeElement,typing=a&&a.closest&&a.closest("form")&&(a.tagName==="INPUT"||a.tagName==="TEXTAREA");
+    build();renderFocus();renderFeed();
+    if(S.open&&!typing)renderSheet();
+  }
+
+  let CSV={posts:[],props:[]};
+  function merge(){
+    const have=new Set(CSV.posts.concat(CSV.props).map(x=>x.id)),now=Date.now();
+    S.pend=S.pend.filter(p=>p&&p.cid&&!have.has(p.cid)&&now-Date.parse(p.createdAt)<3*864e5);keep();
+    const pp=S.pend.map(p=>({id:p.cid,ideaId:p.ideaId,kind:p.kind,name:p.name,text:p.text,title:p.title,branch:+p.branch,by:p.dev,createdAt:p.createdAt,wait:true}));
+    S.posts=CSV.posts.concat(pp.filter(p=>p.kind!=="idea"));
+    S.props=CSV.props.concat(pp.filter(p=>p.kind==="idea").map(p=>({id:p.id,title:p.title,blurb:p.text,name:p.name,branch:p.branch,by:p.by,createdAt:p.createdAt,wait:true})));
+  }
+  async function submit(rec){
+    rec.cid=S.uid.slice(0,6)+"-"+Date.now().toString(36);rec.dev=S.uid;rec.createdAt=new Date().toISOString();
+    const E=CFG.entries||{},body=new URLSearchParams(),lab={want:"やりたい",comment:"コメント",idea:"アイデア"};
+    const v={kind:lab[rec.kind],ideaId:rec.ideaId||"",ideaTitle:rec.ideaTitle||"",branch:rec.branch?String(rec.branch):"",name:rec.name,title:rec.title||"",text:rec.text||"",cid:rec.cid,dev:rec.dev};
+    for(const k in v)if(E[k])body.append(E[k],v[k]);
+    await fetch(CFG.form,{method:"POST",mode:"no-cors",body});
+    S.pend.push(rec);keep();merge();
+  }
+  function parseCSV(s){const rows=[];let row=[],f="",q=false;for(let i=0;i<s.length;i++){const c=s[i];if(q){if(c==='"'){if(s[i+1]==='"'){f+='"';i++;}else q=false;}else f+=c;}else if(c==='"')q=true;else if(c===","){row.push(f);f="";}else if(c==="\n"||c==="\r"){if(c==="\r"&&s[i+1]==="\n")i++;row.push(f);rows.push(row);row=[];f="";}else f+=c;}if(f||row.length){row.push(f);rows.push(row);}return rows;}
+  const isoOf=s=>{const m=String(s).match(/(\d{4})\/(\d{1,2})\/(\d{1,2})\s+(\d{1,2}):(\d{2}):(\d{2})/);return m?new Date(+m[1],m[2]-1,+m[3],+m[4],+m[5],+m[6]).toISOString():String(s);};
+  async function loadPosts(){
+    if(!CFG.csv)return;
+    try{
+      const r=await fetch(CFG.csv+(CFG.csv.includes("?")?"&":"?")+"t="+Date.now(),{cache:"no-store"});if(!r.ok)return;
+      const rows=parseCSV(await r.text()),h=(rows.shift()||[]).map(x=>x.trim());
+      const col=(row,k)=>{const i=h.indexOf(HEAD[k]);return i>=0?String(row[i]||"").trim():"";};
+      const km={"やりたい":"want","コメント":"comment","アイデア":"idea"},posts=[],props=[];
+      rows.forEach((row,n)=>{
+        const kind=km[col(row,"kind")],name=col(row,"name").slice(0,30);if(!kind||!name)return;
+        const id=col(row,"cid")||("r"+n),createdAt=isoOf(col(row,"time"));
+        if(kind==="idea"){const b=+col(row,"branch"),title=col(row,"title").slice(0,60);if(!(b>=1&&b<=6)||!title)return;props.push({id,title,blurb:col(row,"text").slice(0,400),name,branch:b,by:col(row,"dev"),createdAt});}
+        else{const ideaId=col(row,"ideaId");if(!ideaId)return;posts.push({id,ideaId,kind,name,text:col(row,"text").slice(0,600),by:col(row,"dev"),createdAt});}
+      });
+      CSV={posts,props};merge();refresh();
+    }catch(e){}
+  }
+  function renderFeed(){
+    const box=$("#feed");if(!box)return;
+    const items=S.posts.map(p=>({at:p.createdAt,name:p.name,kind:p.kind,id:p.ideaId,text:p.text})).concat(S.props.map(p=>({at:p.createdAt,name:p.name,kind:"idea",id:"p-"+p.id,text:""}))).sort((a,b)=>String(b.at||"").localeCompare(String(a.at||"")));
+    box.replaceChildren();let n=0;
+    for(const it of items){
+      if(n>=8)break;const f=findLeaf(it.id);if(!f)continue;n++;
+      const verb=it.kind==="want"?"「やりたい！」":it.kind==="comment"?"コメント":"新しいアイデアを投稿";
+      box.append(el("button",{class:"feed",type:"button",style:"--bc:"+TREE.COL[f.b.k],onclick:()=>openIdea(it.id)},el("i",null),
+        el("span",null,el("b",null,it.name+"さん"),"　",it.kind==="idea"?"":"「"+(f.l.title||"")+"」に",verb,
+          it.kind==="comment"&&it.text?el("q",null,it.text.length>60?it.text.slice(0,60)+"…":it.text):null,
+          it.kind==="idea"?el("q",null,f.l.title||""):null)));
+    }
+    if(!n)box.append(el("p",{class:"empty"},"まだ書き込みはありません。最初の一人になってください。"));
+  }
+  async function start(){
+    const net=$("#net-note");
+    try{const r=await fetch("data/ideas.json",{cache:"no-cache"});if(!r.ok)throw 0;S.ideas=await r.json();}
+    catch(e){net.hidden=false;net.textContent="企画を読み込めませんでした。時間をおいて開き直してください。";return;}
+    S.loaded=true;merge();
+    S.rank=Math.max(S.rank,rankOf(points()));for(const b of BR)if(done(b.k))S.won.add(b.k);keep();
+    if(!CFG.form)$("#ro-note").hidden=false;
+    refresh();
+    loadPosts();setInterval(loadPosts,60000);
+  }
+  (function pointer(){
+    const st=$("#stage");
+    if(!HOVER)return;
+    st.addEventListener("pointermove",e=>{
+      if(e.pointerType!=="mouse")return;
+      const r=st.getBoundingClientRect(),t=$("#tip"),sv=$("#tree");
+      if(!t.hidden&&!(e.target.closest&&e.target.closest(".leaf,.node"))){t.hidden=true;}
+      if(!t.hidden){t.style.left=Math.min(e.clientX-r.left,r.width-190)+"px";t.style.top=(e.clientY-r.top)+"px";}
+      if(!S.focus){sv.style.setProperty("--mx",((e.clientX-r.left)/r.width-.5).toFixed(3));sv.style.setProperty("--my",((e.clientY-r.top)/r.height-.5).toFixed(3));}});
+    st.addEventListener("pointerleave",hideTip);
+  })();
+  let rz=null;addEventListener("resize",()=>{clearTimeout(rz);rz=setTimeout(()=>layout(true),120);});
+  build();$("#post-form").append(addForm(null,"q"));renderFeed();start();
+})();
+</script>
+</body>
+</html>
