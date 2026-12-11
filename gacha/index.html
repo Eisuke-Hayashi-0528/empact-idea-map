@@ -371,7 +371,7 @@ $("pull10").addEventListener("click",function(){pull(10);});
 $("again").addEventListener("click",function(){$("fx").hidden=true;busy=false;pull(lastN);});
 $("close").addEventListener("click",closeFx);
 document.addEventListener("keydown",function(e){if(e.key==="Escape"&&!$("fx").hidden)closeFx();});
-refresh();setInterval(function(){if($("fx").hidden)refresh();},60000);
+refresh();setInterval(function(){if($("fx").hidden)refresh();},20000);
 })();
 </script>
 </body>
