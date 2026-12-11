@@ -217,9 +217,18 @@ function art(text){
 
 /* ---------- data ---------- */
 function clean(t){return String(t==null?"":t).replace(/\s+/g," ").trim().slice(0,200);}
+/* last line of defence: drop entries that are plainly not ideas. The real check happens when the list is prepared. */
+function usable(t){
+  var core=t.replace(/[\s\u3000!-\/:-@\[-`{-~、。！？「」（）・ー〜…]/g,"");
+  if(core.length<4)return false;
+  if(/^(.)\1+$/.test(core))return false;
+  if(/^(test|テスト|てすと|あいうえお|aaa+|asdf+|qwer+|\d+)$/i.test(core))return false;
+  if(/https?:\/\/|www\./i.test(t))return false;
+  return true;
+}
 function setIdeas(list){
   var out=[],keys={};
-  list.forEach(function(x){var t=clean(x&&x.text);if(!t||keys[t])return;keys[t]=1;var rr=Number(x.rar);out.push({text:t,name:clean(x.name).slice(0,30),sample:!!x.sample,rar:rr===3||rr===4||rr===5?rr:0});});
+  list.forEach(function(x){var t=clean(x&&x.text);if(!t||keys[t]||!usable(t)||(x&&x.hide))return;keys[t]=1;var rr=Number(x.rar);out.push({text:t,name:clean(x.name).slice(0,30),sample:!!x.sample,rar:rr===3||rr===4||rr===5?rr:0});});
   if(!out.length)out=SAMPLES.slice();
   ideas=out;renderBook();
   var real=!ideas[0].sample;
